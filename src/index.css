@@ -1,0 +1,247 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Sofia+Sans+Condensed:ital,wght@0,1..1000;1,1..1000&display=swap');
+@import "tailwindcss";
+@font-face {
+  font-family: 'Aldo';
+  src: url('./assets/AldotheApache.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Spline';
+  src: url('./assets/SplineSansMono-VariableFont_wght.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'sofia';
+  src: url('./assets/SofiaSansCondensed-VariableFont_wght.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'impact';
+  src: url('./assets/impact.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.impact {
+  font-family: 'impact', system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+.poppins {
+  font-family: 'Poppins', system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+.aldo {
+  font-family: 'Aldo', system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+.sofia {
+  font-family: 'sofia', system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+.spline {
+  font-family: 'Spline', system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  font-weight: 500;
+  color: black;
+  text-decoration: inherit;
+}
+
+a:hover {
+  color: rgba(15, 15, 15, 0.911);
+}
+body{
+  overflow-x: hidden;
+  /* background-color: white; */
+}
+
+/* h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+} */
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+
+button:hover {
+  border-color: #646cff;
+}
+
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+
+  a:hover {
+    color: #747bff;
+  }
+
+  button {
+    background-color: #f9f9f9;
+  }
+}
+
+.transition {
+  transition: all 0.5s;
+}
+
+.link {
+  position: relative;
+
+  &::before {
+    content: '[';
+    position: absolute;
+    top: 50%;
+    font-size: 1.5rem;
+    left: 0;
+    transform: translateY(-50%);
+
+  }
+
+  &::after {
+    content: ']';
+    position: absolute;
+    font-size: 1.5rem;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+
+  }
+}
+
+.nav-links a {
+  align-items: center;
+  display: flex;
+  overflow-y: clip;
+  line-height: 99%;
+  padding: 0 20px;
+  position: relative;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+}
+.link .span{
+  display: inline-block;
+}
+
+.link .original{
+  display: flex;
+
+  transform: translate(0%, 100%);
+}
+
+.link .clone{
+  display: flex;
+  left: 50%;
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, 100%);
+}
+
+.link:hover .original{
+  transform: translateY(-100%);
+  transition: transform 0.5s;
+}
+.link:hover .clone{
+  transform: translate(-50%, 0%);
+  transition: transform 0.5s;
+}
+
+.link:not(:hover) .original
+{
+  transform: translateY(0);
+  transition: transform 0.5s;
+}
+.link:not(:hover) .clone{
+  transform: translate(-50%, 100%);
+  transition: transform 0.5s;
+}
+.link:hover::before{
+  left: -10px;
+  transition: left 0.5s;
+}
+
+.link:hover::after{
+  right: -10px;
+  transition: left 0.5s;
+}
+.link:not(:hover)::before{
+  left: 0;
+  transition: left 0.5s;
+}
+.link:not(:hover)::after{
+  right: 0;
+  transition: right 0.5s;
+}
+
+.skill{
+  position: relative;
+}
+.skill::before{
+  position: absolute;
+  content:'/';
+  font-family: Aldo;
+  font-weight: 800;
+  font-size: 2.5rem;
+  font-style: italic;
+  left: -1rem;
+  height: 20%;
+  top:0;
+  bottom: 0;
+}
+
+@theme {
+
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 150rem;
+}
+
+@media screen and (max-width:1540px) {
+  .link::after{
+    font-size: 1rem;
+  }
+  .link::before{
+    font-size: 1rem;
+  }
+}
+.arrow{
+  transition: all .5s;
+}
+.work-link:hover .arrow{
+rotate: -45deg;
+
+}
