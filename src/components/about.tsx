@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import fallingLetters from "./falling-letters";
+import { asset } from "../data/content";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -56,7 +57,7 @@ const About = () => {
         <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[350px_1fr]">
           <div className="mx-auto aspect-[7/9] w-full max-w-[350px]">
             <img
-              src="/placeholder-person.svg"
+              src={asset("placeholder-person.svg")}
               alt="Placeholder for a portrait of John Doe"
               className="about-img h-full w-full object-cover object-top"
             />

@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { useLenis } from "lenis/react";
 import { ArrowDownRight } from "lucide-react";
-import { EMAIL, PROJECTS } from "../data/content";
+import { asset, EMAIL, PROJECTS } from "../data/content";
 
 gsap.registerPlugin(SplitText);
 
@@ -57,7 +57,7 @@ const Hero = () => {
         </div>
         <div className="hero-img absolute bottom-0 right-3 h-[125%] w-[52%] origin-top overflow-hidden md:right-5 md:w-[402px] md:max-w-[60%]">
           <img
-            src="/placeholder-person.svg"
+            src={asset("placeholder-person.svg")}
             alt="John Doe"
             className="img h-full w-full origin-center object-cover object-top"
           />

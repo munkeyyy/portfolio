@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { PROJECTS } from "../data/content";
+import { asset, PROJECTS } from "../data/content";
 
 const COLUMNS = 5;
 const COUNT_TIME = 2.2; // seconds, the fastest the number can reach 100
@@ -11,7 +11,7 @@ function loadAssets(onStep: (share: number) => void) {
   const fonts = ["impact", "Aldo", "Spline", "'Mrs Saint Delafield'"].map((font) =>
     document.fonts.load(`48px ${font}`)
   );
-  const images = ["/placeholder-person.svg", ...PROJECTS.map((p) => p.image)].map((source) => {
+  const images = [asset("placeholder-person.svg"), ...PROJECTS.map((p) => p.image)].map((source) => {
     const image = new Image();
     image.src = source;
     return image.decode();

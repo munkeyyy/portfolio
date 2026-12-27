@@ -1,5 +1,8 @@
 // Everything you are likely to edit lives here.
 
+// Address of a file in /public, wherever the site is hosted.
+export const asset = (path) => import.meta.env.BASE_URL + path;
+
 export const EMAIL = "johndoe@gmail.com";
 
 export const NAV = [
@@ -17,14 +20,14 @@ export const PROJECTS = [
   {
     slug: "allied-consumer-goods",
     title: "Allied Consumer Goods",
-    image: "/projects/allied.svg",
+    image: asset("projects/allied.svg"),
     summary: "Project details coming soon.",
   },
   // The two entries below are dummies. Replace or delete them before publishing.
   {
     slug: "sample-storefront",
     title: "Sample Storefront",
-    image: "/projects/storefront.svg",
+    image: asset("projects/storefront.svg"),
     summary: "A dummy project: an online shop used to fill out the layout.",
     details: [
       "This is placeholder text. Describe what the client needed and what made the project difficult.",
@@ -37,7 +40,7 @@ export const PROJECTS = [
   {
     slug: "sample-dashboard",
     title: "Sample Dashboard",
-    image: "/projects/dashboard.svg",
+    image: asset("projects/dashboard.svg"),
     summary: "A dummy project: an analytics dashboard used to fill out the layout.",
     details: [
       "This is placeholder text. Describe what the client needed and what made the project difficult.",
