@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Sofia+Sans+Condensed:ital,wght@0,1..1000;1,1..1000&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Mrs+Saint+Delafield&family=Sofia+Sans+Condensed:ital,wght@0,1..1000;1,1..1000&display=swap');
 @import "tailwindcss";
 @font-face {
   font-family: 'Aldo';
@@ -49,10 +49,9 @@
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color-scheme: light;
+  color: #000;
+  background-color: #fff;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -60,63 +59,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: black;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: rgba(15, 15, 15, 0.911);
-}
-body{
+body {
   overflow-x: hidden;
-  /* background-color: white; */
-}
-
-/* h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-} */
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-
-button:hover {
-  border-color: #646cff;
-}
-
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-
-  a:hover {
-    color: #747bff;
-  }
-
-  button {
-    background-color: #f9f9f9;
-  }
-}
-
-.transition {
-  transition: all 0.5s;
 }
 
 .link {
@@ -145,67 +89,62 @@ button:focus-visible {
 
 .nav-links a {
   align-items: center;
+  color: white;
   display: flex;
-  overflow-y: clip;
-  line-height: 99%;
-  padding: 0 20px;
+  line-height: 1.2;
+  padding: 0 8px;
   position: relative;
   text-transform: uppercase;
-
   white-space: nowrap;
 }
-.link .span{
-  display: inline-block;
+
+.link .original,
+.link .clone {
+  display: flex;
+  overflow: hidden;
 }
 
-.link .original{
-  display: flex;
-
-  transform: translate(0%, 100%);
-}
-
-.link .clone{
-  display: flex;
-  left: 50%;
+.link .clone {
+  left: 8px;
   position: absolute;
-  top: 0;
-  transform: translate(-50%, 100%);
 }
 
-.link:hover .original{
+.link .original span,
+.link .clone span {
+  display: inline-block;
+  transition: transform 0.4s ease;
+}
+
+.link .clone span {
+  transform: translateY(100%);
+}
+
+.link:is(:hover, :focus-visible) .original span {
   transform: translateY(-100%);
-  transition: transform 0.5s;
-}
-.link:hover .clone{
-  transform: translate(-50%, 0%);
-  transition: transform 0.5s;
 }
 
-.link:not(:hover) .original
-{
+.link:is(:hover, :focus-visible) .clone span {
   transform: translateY(0);
-  transition: transform 0.5s;
-}
-.link:not(:hover) .clone{
-  transform: translate(-50%, 100%);
-  transition: transform 0.5s;
-}
-.link:hover::before{
-  left: -10px;
-  transition: left 0.5s;
 }
 
-.link:hover::after{
-  right: -10px;
-  transition: left 0.5s;
+.link::before,
+.link::after {
+  transition: left 0.5s, right 0.5s;
 }
-.link:not(:hover)::before{
-  left: 0;
-  transition: left 0.5s;
+
+.link:hover::before {
+  left: -6px;
 }
-.link:not(:hover)::after{
-  right: 0;
-  transition: right 0.5s;
+
+.link:hover::after {
+  right: -6px;
+}
+
+@media (max-width: 767px) {
+  .link::before,
+  .link::after {
+    display: none;
+  }
 }
 
 .skill{
@@ -230,18 +169,82 @@ button:focus-visible {
   --breakpoint-4xl: 150rem;
 }
 
-@media screen and (max-width:1540px) {
-  .link::after{
-    font-size: 1rem;
-  }
-  .link::before{
-    font-size: 1rem;
-  }
-}
 .arrow{
-  transition: all .5s;
+  transition: rotate .5s ease;
 }
 .work-link:hover .arrow{
 rotate: -45deg;
 
+}
+.project-preview {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-preview {
+    display: block;
+  }
+}
+
+/* the fluid canvas draws the Work list, so hide the real text and rules */
+.fluid-on [data-fluid],
+.fluid-on li a svg {
+  color: transparent;
+}
+
+.fluid-on ul,
+.fluid-on li {
+  border-color: transparent;
+}
+
+/* Page transition: the old page shrinks to a card and leaves, while the new one
+   arrives beside it and grows to fill the screen. */
+::view-transition {
+  background: #0d0d0d;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 1.7s cubic-bezier(0.46, 0, 0.09, 0.99) both;
+}
+
+::view-transition-old(root) {
+  animation-name: card-leave;
+}
+
+::view-transition-new(root) {
+  animation-name: card-arrive;
+}
+
+.page-back::view-transition-old(root) {
+  animation-name: card-leave-back;
+}
+
+.page-back::view-transition-new(root) {
+  animation-name: card-arrive-back;
+}
+
+@keyframes card-leave {
+  from { transform: none; clip-path: inset(0 round 0); filter: brightness(1); }
+  50% { transform: translateX(-30%) scale(0.68); clip-path: inset(0 round 36px); filter: brightness(0.55); }
+  to { transform: translateX(-115%) scale(0.75); clip-path: inset(0 round 36px); filter: brightness(0.4); }
+}
+
+@keyframes card-arrive {
+  from { transform: translateX(115%) scale(0.68); clip-path: inset(0 round 36px); }
+  50% { transform: translateX(42%) scale(0.68); clip-path: inset(0 round 36px); }
+  to { transform: none; clip-path: inset(0 round 0); }
+}
+
+@keyframes card-leave-back {
+  from { transform: none; clip-path: inset(0 round 0); filter: brightness(1); }
+  50% { transform: translateX(30%) scale(0.68); clip-path: inset(0 round 36px); filter: brightness(0.55); }
+  to { transform: translateX(115%) scale(0.75); clip-path: inset(0 round 36px); filter: brightness(0.4); }
+}
+
+@keyframes card-arrive-back {
+  from { transform: translateX(-115%) scale(0.68); clip-path: inset(0 round 36px); }
+  50% { transform: translateX(-42%) scale(0.68); clip-path: inset(0 round 36px); }
+  to { transform: none; clip-path: inset(0 round 0); }
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<rect width="1200" height="800" fill="#242424"/>
+<g fill="#f1f1f1"><rect x="200" y="160" width="800" height="90"/><rect x="200" y="280" width="250" height="300"/><rect x="475" y="280" width="250" height="300"/><rect x="750" y="280" width="250" height="300"/></g>
+<text x="60" y="730" font-family="Impact, sans-serif" font-size="72" fill="#fff">SAMPLE STOREFRONT</text>
+<text x="60" y="80" font-family="monospace" font-size="28" fill="#fff">PLACEHOLDER IMAGE</text>
+</svg>

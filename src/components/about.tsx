@@ -1,103 +1,74 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/all";
-import Lenis from "lenis";
-gsap.registerPlugin(ScrollTrigger);
-gsap.registerPlugin(SplitText);
+import { SplitText } from "gsap/SplitText";
+import fallingLetters from "./falling-letters";
 
-const About = ({ progress }: any) => {
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+const About = () => {
+  const rootRef = useRef(null);
+
   useEffect(() => {
-    if (progress === 100) {
-      const lenis = new Lenis();
-
-      // Synchronize Lenis scrolling with GSAP's ScrollTrigger plugin
-      lenis.on("scroll", ScrollTrigger.update);
-
-      // Add Lenis's requestAnimationFrame (raf) method to GSAP's ticker
-      // This ensures Lenis's smooth scroll animation updates on each GSAP tick
-      gsap.ticker.add((time) => {
-        lenis.raf(time * 1000); // Convert time from seconds to milliseconds
-      });
-
-      // Disable lag smoothing in GSAP to prevent any delay in scroll animations
-      gsap.ticker.lagSmoothing(0);
-
-      let split = new SplitText(".about-text", { type: "words,chars" });
-      let chars = split.chars;
-      let abtTL = gsap.timeline({
-        scrollTrigger: {
-          trigger: "#scroll",
-          start: "top 40%",
-          end: "bottom 90%",
-
-          scrub: true,
-        },
-      });
-  
-      abtTL.from(chars, {
-        // opacity: 0,
+    const mm = gsap.matchMedia(rootRef);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const split = new SplitText(".about-text", { type: "words,chars" });
+      gsap.from(split.chars, {
         y: -220,
-        stagger: {
-          each: 0.1, // delay between each char
-          from: "center", // start from center and move outward
-        },
-        duration: 2,
-        delay: 1,
+        opacity: 0,
+        duration: 1.2,
         ease: "power4.out",
+        stagger: { each: 0.08, from: "center" },
+        scrollTrigger: { trigger: ".about-text", start: "top 85%", once: true },
       });
-      abtTL.from("#img_me", {
-        clipPath: "inset(0 0 100% 0)",
+      gsap
+        .timeline({
+          defaults: { ease: "power4.out" },
+          scrollTrigger: { trigger: ".about-body", start: "top 70%", once: true },
+        })
+        .from(".about-img", { clipPath: "inset(0 0 100% 0)", duration: 1.2 })
+        .from(".about-intro", { y: 60, opacity: 0, duration: 0.8, stagger: 0.15 }, "-=0.6");
 
-        delay: 3,
-        duration: 3,
-        ease: "power4.out",
-      });
-      abtTL.from(".aboutt-intro", {
-        y: 100,
-  
-        delay: 3,
-        duration: 1,
-      
-        ease: "power4.out",
-      });
-    }
-  }, [progress]);
+      const copy = new SplitText(".about-intro", { type: "words,chars" });
+      const select = gsap.utils.selector(rootRef);
+      const cleanups = [
+        fallingLetters(select(".about-head")[0] as HTMLElement, split.chars),
+        fallingLetters(select(".about-body")[0] as HTMLElement, copy.chars),
+      ];
+
+      return () => {
+        cleanups.forEach((cleanup) => cleanup());
+        copy.revert();
+        split.revert();
+      };
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
-    <div id="scroll" className="my-10 bg-white">
-      <section className="px-8 pb-8 pt-[30rem] overflow-hidden">
-        <div className="overflow-hidden">
-          <h1 className="text-center about-text font-bold impact text-[10rem] text-black">
-            ABOUT ME
-          </h1>
-        </div>
-      </section>
-      <div id="otherID" className="bg-black text-white p-8">
-        <div className="mx-auto my-8 p-10 max-w-[800px]">
-          <div className="h-[450px] w-[350px]">
+    <div ref={rootRef} id="about">
+      <div className="about-head overflow-hidden px-4 py-24 md:py-40">
+        <h2 className="about-text select-none impact text-center text-[clamp(4rem,11vw,10rem)] font-bold leading-none">
+          ABOUT ME
+        </h2>
+      </div>
+      <div className="about-body overflow-hidden bg-black px-4 py-20 text-white">
+        <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[350px_1fr]">
+          <div className="mx-auto aspect-[7/9] w-full max-w-[350px]">
             <img
-              src="/rohit.jpg"
-              alt="Rohit"
-              id="img_me"
-              className="object-cover object-top h-full w-full"
+              src="/placeholder-person.svg"
+              alt="Placeholder for a portrait of John Doe"
+              className="about-img h-full w-full object-cover object-top"
             />
           </div>
-          <div className="about-me-info my-8 w-full space-y-2">
-            <p className="text-3xl spline w-[50%] text-center">
-              <span className="aboutt-intro">HELLO!</span>
+          <div className="spline space-y-6">
+            <p className="about-intro text-3xl">HELLO!</p>
+            <p className="about-intro text-3xl">I'M JOHN DOE</p>
+            <p className="about-intro text-lg font-light leading-[1.7em] md:text-2xl">
+              I'm a passionate web developer based in Mumbai, India. I specialize
+              in creating dynamic and beautiful websites with 2 years of
+              experience.
             </p>
-            <p className="text-3xl w-[50%] text-center spline">
-              <span className="aboutt-intro">I'M ROHIT KHATRI</span>
-              
-            </p>
-
-            <div className="my-10">
-              <p className="text-2xl  spline font-light max-w-3xl text-center leading-[1.7em]">
-                <span className="aboutt-intro">I'm a passionate web developer based in Mumbai, </span> <span className="aboutt-intro">India. I
-                specialize in creating dynamic and</span> <span className="aboutt-intro">beautiful websites with 2
-                years of experience.</span>
-              </p>
-            </div>
           </div>
         </div>
       </div>

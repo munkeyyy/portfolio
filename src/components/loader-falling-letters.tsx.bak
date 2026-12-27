@@ -1,0 +1,196 @@
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import Matter from "matter-js";
+import { inkBox } from "./falling-letters";
+import { PROJECTS } from "../data/content";
+
+const { Engine, Bodies, Body, Composite } = Matter;
+
+const NAME = ["JOHN", "DOE"];
+const DROP_TIME = 2.8; // seconds of falling and piling before the name forms
+const GIVE_UP = 8; // seconds, so a broken file cannot hold the page back
+const WALL = 400;
+
+// Everything the first screen needs. `onStep` reports the share that has arrived.
+function loadAssets(onStep: (share: number) => void) {
+  const fonts = ["impact", "Aldo", "Spline", "'Mrs Saint Delafield'"].map((font) =>
+    document.fonts.load(`48px ${font}`)
+  );
+  const images = ["/portrait.jpg", ...PROJECTS.map((p) => p.image)].map((source) => {
+    const image = new Image();
+    image.src = source;
+    return image.decode();
+  });
+  const all: Promise<unknown>[] = [...fonts, ...images];
+  let arrived = 0;
+  all.forEach((asset) => asset.catch(() => {}).then(() => onStep(++arrived / all.length)));
+}
+
+type Props = {
+  onReveal: () => void; // the page may be shown underneath
+  onDone: () => void; // the loader can be removed
+};
+
+const Loader = ({ onReveal, onDone }: Props) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const wordRef = useRef<HTMLDivElement>(null);
+  const [percent, setPercent] = useState(0);
+
+  useEffect(() => {
+    const root = rootRef.current!;
+    const word = wordRef.current!;
+    const letters = gsap.utils.toArray<HTMLElement>(word.querySelectorAll("[data-letter]"));
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+    engine.gravity.y = 2.2;
+    const context = gsap.context(() => {});
+
+    let share = 0;
+    let shown = 0;
+    let elapsed = 0;
+    let pending = 0;
+    let bodies: any[] | null = null;
+    let dropped = 0;
+    let skip = still;
+    let finishing = false;
+    let alive = true;
+
+    loadAssets((value) => (share = value));
+
+    // measured once the heading font is in, so each letter's shape is right
+    const build = () => {
+      if (!alive) return;
+      const { innerWidth: width, innerHeight: height } = window;
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      const options = { isStatic: true };
+      Composite.add(engine.world, [
+        // the floor sits above the counter, so the pile never covers it
+        Bodies.rectangle(width / 2, height - 90 + WALL / 2, width + WALL * 2, WALL, options),
+        Bodies.rectangle(-WALL / 2, 0, WALL, height * 6, options),
+        Bodies.rectangle(width + WALL / 2, 0, WALL, height * 6, options),
+      ]);
+      bodies = letters.map((letter, i) => {
+        const box = letter.getBoundingClientRect();
+        const ink = inkBox(letter, canvas);
+        const home = { x: box.left + ink.x, y: box.top + ink.y };
+        // alternate sides of the middle, so they land on top of one another
+        const x = width / 2 + (i % 2 ? 1 : -1) * gsap.utils.random(0, width * 0.22);
+        const body = Bodies.rectangle(x, -ink.height, ink.width, ink.height, {
+          restitution: 0.25,
+          friction: 0.7,
+        });
+        Body.setAngle(body, gsap.utils.random(-0.6, 0.6));
+        gsap.set(letter, { transformOrigin: `${ink.x}px ${ink.y}px`, smoothOrigin: false, y: -height });
+        return { letter, body, home };
+      });
+      if (!skip) gsap.set(word, { visibility: "visible" });
+    };
+    document.fonts.load("48px impact").then(build, build);
+
+    // letters fly into the word, then the word shrinks into the corner
+    const finish = () => {
+      finishing = true;
+      context.add(() => {
+        const timeline = gsap.timeline({ onComplete: onDone });
+        gsap.set(word, { visibility: "visible" });
+        if (still) {
+          gsap.set(letters, { x: 0, y: 0, rotation: 0 });
+          timeline.add(onReveal).to(root, { opacity: 0, duration: 0.4 });
+          return;
+        }
+        const small = window.innerWidth < 768;
+        const box = word.getBoundingClientRect();
+        const target = small ? { width: 96, edge: 16 } : { width: 165, edge: 32 };
+        timeline
+          .to(letters, {
+            x: 0,
+            y: 0,
+            rotation: 0,
+            duration: skip ? 0.35 : 0.9,
+            ease: "power4.inOut",
+            stagger: skip ? 0 : 0.05,
+          })
+          .add(onReveal, "+=0.25")
+          .to(word, {
+            x: target.edge + target.width / 2 - (box.left + box.width / 2),
+            y: 30 - (box.top + box.height / 2),
+            scale: target.width / box.width,
+            color: "#000000",
+            duration: 1,
+            ease: "power3.inOut",
+          })
+          .to(root, { backgroundColor: "rgba(36, 36, 36, 0)", duration: 0.7 }, "<")
+          .to("[data-counter]", { opacity: 0, duration: 0.3 }, "<")
+          .to(word, { opacity: 0, duration: 0.25 }, "-=0.1");
+      });
+    };
+
+    const tick = (_time: number, delta: number) => {
+      const dt = Math.min(delta, 50);
+      elapsed += dt / 1000;
+      if (elapsed > GIVE_UP) share = 1;
+
+      // the number follows real loading, but never outruns the animation
+      const next = Math.floor(Math.min(share, skip ? 1 : elapsed / DROP_TIME) * 100);
+      if (next > shown) setPercent((shown = next));
+      if (finishing) return;
+
+      if (bodies && !skip) {
+        while (dropped < bodies.length && elapsed > dropped * 0.16) {
+          Composite.add(engine.world, bodies[dropped++].body);
+        }
+        for (pending += dt; pending >= 1000 / 120; pending -= 1000 / 120) {
+          Engine.update(engine, 1000 / 120);
+        }
+        bodies.slice(0, dropped).forEach(({ letter, body, home }) =>
+          gsap.set(letter, {
+            x: body.position.x - home.x,
+            y: body.position.y - home.y,
+            rotation: (body.angle * 180) / Math.PI,
+          })
+        );
+      }
+      if (bodies && shown === 100) finish();
+    };
+    gsap.ticker.add(tick);
+
+    const onSkip = () => (skip = true);
+    window.addEventListener("pointerdown", onSkip);
+    window.addEventListener("keydown", onSkip);
+
+    return () => {
+      alive = false;
+      gsap.ticker.remove(tick);
+      window.removeEventListener("pointerdown", onSkip);
+      window.removeEventListener("keydown", onSkip);
+      context.revert();
+      Engine.clear(engine);
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="fixed inset-0 z-40 select-none overflow-hidden bg-[#242424]" role="status" aria-label="Loading">
+      <div
+        ref={wordRef}
+        aria-hidden="true"
+        className="impact invisible absolute left-1/2 top-1/2 flex w-max -translate-x-1/2 -translate-y-1/2 gap-[0.3em] text-[min(19vw,38vh)] leading-none text-white"
+      >
+        {NAME.map((part) => (
+          <span key={part} className="flex">
+            {part.split("").map((letter, i) => (
+              <span key={i} data-letter className="inline-block">
+                {letter}
+              </span>
+            ))}
+          </span>
+        ))}
+      </div>
+      <div data-counter className="absolute inset-x-5 bottom-5 flex items-end justify-between text-white">
+        <p className="aldo text-6xl">{percent} %</p>
+        <p className="spline text-sm uppercase">Click to skip</p>
+      </div>
+    </div>
+  );
+};
+
+export default Loader;
